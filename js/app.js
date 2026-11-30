@@ -128,6 +128,19 @@
        ${gkl.join('')}`);
   }
 
+  /* Fach in der EF ergänzen: freien Pflicht-Slot füllen, sonst Wahlbereich */
+  function canAddToEF(k) {
+    if (K.inEF(st, k)) return false;
+    if (K.isGW(k) && !st.ef.gw) return true;
+    if (K.isNW(k) && !st.ef.nw) return true;
+    return K.wahlOptions(st).some(o => o.k === k && o.ok);
+  }
+  function addToEF(k) {
+    if (K.isGW(k) && !st.ef.gw) { st.ef.gw = k; st.efS[k] = true; return 'als Gesellschaftswissenschaft'; }
+    if (K.isNW(k) && !st.ef.nw) { st.ef.nw = k; st.efS[k] = true; return 'als Naturwissenschaft'; }
+    st.ef.wahl = st.ef.wahl.concat(k); return 'im Wahlbereich';
+  }
+
   function secLK() {
     const cands = K.lkCandidates(st);
     const chips = cands.map(k => {
@@ -135,6 +148,12 @@
       const sel = st.lk.includes(k);
       let dis = !e.ok, reason = e.reason;
       const other = st.lk.find(x => x && x !== k);
+      const addable = !K.inEF(st, k) && canAddToEF(k);
+      if (addable) {
+        const v = other ? K.abiViolations({ lk1: other, lk2: k }) : [];
+        if (v.length) return chip(k, { act: 'lk', disabled: true, reason: 'mit ' + nm(other) + ': ' + v[0].t + ' (' + v[0].ref + ')' });
+        return chip(k, { act: 'lkadd', sub: '+ in EF ergänzen', title: nm(k) + ' als LK wählen und in der EF ergänzen' });
+      }
       if (!dis && !sel && other) {
         const p = K.lkPairStatus(st, other, k);
         if (!p.ok) { dis = true; reason = 'mit ' + nm(other) + ': ' + p.reason; }
@@ -161,7 +180,7 @@
     }
     const done = st.lk.filter(Boolean).length === 2;
     return section('s-lk', 4, 'Leistungskurse (1. + 2. Abiturfach)', done,
-      'Zwei Leistungskurse à 5 Wochenstunden in Q1 und Q2. Mindestens einer muss Deutsch, Mathematik, eine aus der Sek I fortgeführte Fremdsprache oder eine Naturwissenschaft sein (§ 12 Abs. 5). Am LMG: Mathematik, Deutsch, Englisch, Sozialwissenschaften, Physik, Geschichte, Biologie.',
+      'Zwei Leistungskurse à 5 Wochenstunden in Q1 und Q2. Mindestens einer muss Deutsch, Mathematik, eine aus der Sek I fortgeführte Fremdsprache oder eine Naturwissenschaft sein (§ 12 Abs. 5). Am LMG: Mathematik, Deutsch, Englisch, Sozialwissenschaften, Physik, Geschichte, Biologie. Ein LK-Fach muss in der EF belegt sein – fehlt es dort noch, wird es beim Antippen ergänzt.',
       `<div class="chips big">${chips.join('')}</div>${matrix}`);
   }
 
@@ -380,6 +399,12 @@
     lk(k) {
       if (st.lk.includes(k)) { st.lk = st.lk.map(x => (x === k ? null : x)); if (!st.lk[0] && st.lk[1]) st.lk = [st.lk[1], null]; return; }
       if (!st.lk[0]) st.lk[0] = k; else if (!st.lk[1]) st.lk[1] = k; else { st.lk[1] = k; toast('2. LK ersetzt'); }
+    },
+    lkadd(k) {
+      const where = addToEF(k);
+      K.normalize(st);
+      actions.lk(k);
+      toast(`${nm(k)} ${where} der EF ergänzt und als LK gewählt.`);
     },
     lkpair(a, b) { st.lk = [a, b]; toast(`LK: ${nm(a)} + ${nm(b)}`); },
     ab(k, pos) { st[pos] = st[pos] === k ? null : k; },
