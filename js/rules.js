@@ -38,8 +38,10 @@
 
   /* ---------- Sprachenfolge ---------- */
   const siLangs = st => uniq(['E5', st.si.fs2, st.si.fs3]);
-  /* in der Oberstufe fortführbare Sprachen aus der SI (Französisch endet am LMG nach der SI) */
+  /* in der EF fortführbare Sprachen aus der SI */
   const efLangs = st => siLangs(st).filter(k => S[k].sek2 !== false);
+  const efOnly = k => !!(S[k] && S[k].efOnly);
+  const EF_ONLY_REASON = 'endet am LMG nach der EF – muss aber bis Q2.2 laufen';
   /* § 8 Abs. 3: ohne mind. 4 Jahre 2. FS in der SI -> neu einsetzende 2. FS (4-stündig, durchgehend) */
   const needsNewFS = st => !st.si.fs2;
   /* § 8 Abs. 3 S. 4: 2. FS erst nach Kl. 7 begonnen -> bis Ende EF fortführen */
@@ -91,7 +93,7 @@
     const push = (k, reason) => res.push({ k, ok: !reason, reason: reason || '' });
     const si = efLangs(st);
     if (slot === 'fs') {
-      [...si].forEach(k => push(k, taken.has(k) ? 'bereits als 9. Pflichtfach gewählt' : ''));
+      [...si].forEach(k => push(k, efOnly(k) ? EF_ONLY_REASON : taken.has(k) ? 'bereits als 9. Pflichtfach gewählt' : ''));
     } else if (slot === 'kumu') {
       G.KUMU.forEach(k => push(k, ''));
     } else if (slot === 'gw') {
@@ -101,7 +103,7 @@
     } else if (slot === 'rel') {
       relOptions(st).forEach(k => push(k, taken.has(k) ? 'bereits als GW-Fach gewählt' : ''));
     } else if (slot === 'neun') {
-      si.filter(k => k !== e.fs).forEach(k => push(k, ''));
+      si.filter(k => k !== e.fs).forEach(k => push(k, efOnly(k) ? EF_ONLY_REASON : ''));
       G.FS_NEU.forEach(k => push(k, ''));
       G.MINT_EXTRA.forEach(k => push(k, k === e.nw ? 'ist schon die Pflicht-Naturwissenschaft' : ''));
     } else if (slot === 'neuFS') {
@@ -145,6 +147,7 @@
     if (!k) return { ok: false, reason: '' };
     if (!inEF(st, k)) return { ok: false, reason: 'in der EF nicht als Grundkurs belegt (§ 12 Abs. 4)' };
     if (k === 'VM') return { ok: false, reason: 'Vertiefungskurs' };
+    if (efOnly(k)) return { ok: false, reason: 'wird am LMG nach der EF nicht fortgeführt' };
     if (pos === 'lk') {
       if (isNeuFS(k)) return { ok: false, reason: 'neu einsetzende FS nicht als LK (§ 6 Abs. 8)' };
       if (!S[k].lk) return { ok: false, reason: 'am LMG nicht als LK angeboten' };
@@ -219,6 +222,7 @@
   function pkStatus(st, pk) {
     const refs = pk.ref.map(k => {
       if (!inEF(st, k)) return { k, ok: false, reason: `${name(k)} nicht in der EF belegt` };
+      if (efOnly(k)) return { k, ok: false, reason: `${name(k)} endet nach der EF` };
       return { k, ok: true, reason: '' };
     });
     const ok = refs.some(r => r.ok);
@@ -227,7 +231,7 @@
 
   /* ---------- Q-Phase ---------- */
   function qRows(st) {
-    const efk = efSubjects(st);
+    const efk = efSubjects(st).filter(k => !efOnly(k));
     const rows = {};
     efk.forEach(k => { rows[k] = { k, type: 'GK', min: 0, why: [], abi: null }; });
     const need = (k, n, why) => { if (!k || !rows[k]) return; rows[k].min = Math.max(rows[k].min, n); rows[k].why.push(why); };
@@ -446,7 +450,7 @@
 
   const api = {
     S, G, PROJEKTKURSE, HJ, WP9, REL_SI, isFS, isSIFS, isNeuFS, isNW, isGW, isRel, afOf, name, gklAF,
-    defaultState, siLangs, efLangs, needsNewFS, keepFS9, efPflicht, efRoles, efSubjects, inEF, slotOptions, wahlOptions, relOptions,
+    defaultState, siLangs, efLangs, efOnly, needsNewFS, keepFS9, efPflicht, efRoles, efSubjects, inEF, slotOptions, wahlOptions, relOptions,
     efSchrift, efSchriftFaecher, efGKLOptions, abiEligible, abiViolations, completions, lkCandidates, lkPairStatus,
     pkStatus, qRows, qSchrift, qSchriftPflicht, qGKLOptions, validate, normalize, fillTo40
   };

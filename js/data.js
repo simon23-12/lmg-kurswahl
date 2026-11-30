@@ -5,14 +5,14 @@
    af:   Aufgabenfeld nach § 7 APO-GOSt (1 = sprachl.-lit.-künstl., 2 = gesellschaftswiss., 3 = MINT, 0 = keinem AF)
    kind: D | M | FS | KUMU | GW | NW | MINT | REL | SP | VK
    lk:   wird am LMG als Leistungskurs angeboten
-   sek2: false = in der Oberstufe nicht fortführbar
+   efOnly: nur in der EF belegbar, keine Fortführung in Q1/Q2
    efKurse: Anzahl paralleler EF-Kurse laut Untis                                              */
 (function (root) {
   const SUBJECTS = {
     D:  { name: 'Deutsch', short: 'D', af: 1, kind: 'D', lk: true, efKurse: 5 },
     E5: { name: 'Englisch', short: 'E', af: 1, kind: 'FS', start: 5, lk: true, efKurse: 5 },
-    F7: { name: 'Französisch', short: 'F', af: 1, kind: 'FS', start: 7, lk: false, sek2: false, efKurse: 0 },
-    L7: { name: 'Latein', short: 'L', af: 1, kind: 'FS', start: 7, lk: false, efKurse: 2 },
+    F7: { name: 'Französisch', short: 'F', af: 1, kind: 'FS', start: 7, lk: false, efKurse: 1 },
+    L7: { name: 'Latein', short: 'L', af: 1, kind: 'FS', start: 7, lk: false, efOnly: true, efKurse: 2 },
     I9: { name: 'Italienisch (ab Kl. 9)', short: 'I9', af: 1, kind: 'FS', start: 9, lk: false, efKurse: 1 },
     I0: { name: 'Italienisch (neu ab EF)', short: 'I0', af: 1, kind: 'FS', start: 0, neu: true, lk: false, efKurse: 2 },
     K0: { name: 'Japanisch (neu ab EF)', short: 'Jap', af: 1, kind: 'FS', start: 0, neu: true, lk: false, efKurse: 1 },

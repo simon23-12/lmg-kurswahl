@@ -68,7 +68,8 @@
     if (K.needsNewFS(st)) {
       note = `<div class="note warn">Ohne mindestens vier Jahre zweite Fremdsprache in der Sek I musst du eine <b>neu einsetzende Fremdsprache</b> (4 Std.) von der EF bis zum Ende der Q2 belegen (§ 8 Abs. 3, § 11 Abs. 3 Nr. 3).${K.keepFS9(st) ? ` Italienisch aus Klasse 9 führst du zusätzlich bis Ende der EF fort.` : ''}</div>`;
     }
-    if (st.si.fs2 === 'F7') note += '<div class="note">Französisch wird am LMG in der Oberstufe nicht fortgeführt. Deine Pflicht zur 2. Fremdsprache ist mit vier Jahren Französisch trotzdem erfüllt.</div>';
+    if (st.si.fs2 === 'F7') note += '<div class="note">Französisch kannst du in der EF und in Q1/Q2 als <b>Grundkurs</b> weiterführen (kein Leistungskurs).</div>';
+    if (st.si.fs2 === 'L7') note += '<div class="note">Latein gibt es am LMG <b>nur noch in der EF</b> (z.&nbsp;B. als Wahlfach), danach nicht mehr. Deine Pflicht zur 2. Fremdsprache ist mit vier Jahren Latein erfüllt.</div>';
     const relNote = st.si.rel === 'PP'
       ? '<div class="note">Mit Praktischer Philosophie in der Sek I belegst du in der Oberstufe <b>Philosophie</b> statt Religionslehre (§ 8 Abs. 4).</div>' : '';
     return section('s-si', 1, 'Ausgangslage aus der Sek I', !!st.si.wp9,
