@@ -68,6 +68,7 @@
     if (K.needsNewFS(st)) {
       note = `<div class="note warn">Ohne mindestens vier Jahre zweite Fremdsprache in der Sek I musst du eine <b>neu einsetzende Fremdsprache</b> (4 Std.) von der EF bis zum Ende der Q2 belegen (§ 8 Abs. 3, § 11 Abs. 3 Nr. 3).${K.keepFS9(st) ? ` Italienisch aus Klasse 9 führst du zusätzlich bis Ende der EF fort.` : ''}</div>`;
     }
+    if (st.si.fs2 === 'F7') note += '<div class="note">Französisch wird am LMG in der Oberstufe nicht fortgeführt. Deine Pflicht zur 2. Fremdsprache ist mit vier Jahren Französisch trotzdem erfüllt.</div>';
     const relNote = st.si.rel === 'PP'
       ? '<div class="note">Mit Praktischer Philosophie in der Sek I belegst du in der Oberstufe <b>Philosophie</b> statt Religionslehre (§ 8 Abs. 4).</div>' : '';
     return section('s-si', 1, 'Ausgangslage aus der Sek I', !!st.si.wp9,
@@ -117,12 +118,10 @@
         : '<em class="muted">erst ein Fach dieses Feldes schriftlich wählen</em>';
       return `<div class="row ${st.efGKL[af] ? '' : 'todo'}"><label>AF ${ROMAN[af]} <small>${AFNAME[af]}</small></label><div class="chips">${cs}</div></div>`;
     });
-    const rule = st.opts.efSchriftRegel
-      ? '<div class="note">LMG-Regel aktiv: <b>Leistungskurse und Abiturfächer</b> können nur aus Fächern gewählt werden, die du in der EF <b>schriftlich</b> belegst.</div>' : '';
     const done = K.validate(st).filter(x => x.sec === 'efs').every(x => x.ok);
     return section('s-efs', 3, 'Einführungsphase: schriftliche Fächer &amp; GKL', done,
       'Deutsch, Mathematik und Fremdsprachen sind immer schriftlich. Jedes andere Fach kannst du zusätzlich schriftlich belegen – mindestens ein gesellschafts- und ein naturwissenschaftliches Fach müssen es sein (§ 14 Abs. 2).',
-      `${rule}<div class="togs">${items.join('')}</div>
+      `<div class="togs">${items.join('')}</div>
        <h3>Gleichwertiger komplexer Leistungsnachweis (GKL)</h3>
        <p class="intro small">In jedem Aufgabenfeld ersetzt in <b>einem</b> schriftlichen Grundkursfach ein GKL (z.&nbsp;B. Facharbeit, Portfolio, Präsentation mit Dokumentation) eine Klausur. Religionslehre zählt dafür zum Feld II.</p>
        ${gkl.join('')}`);
@@ -157,11 +156,11 @@
         <p class="intro small">Zahl = mögliche vollständige Abiturkombinationen mit dieser LK-Paarung (bei deiner EF-Wahl). × = nicht zulässig. Antippen wählt das Paar.</p>
         <div class="scroll"><table><thead><tr><th></th>${head}</tr></thead><tbody>${body}</tbody></table></div></details>`;
     } else {
-      matrix = '<div class="note">Noch zu wenige LK-fähige Fächer – lege in der EF schriftliche Fächer fest.</div>';
+      matrix = '<div class="note">Noch zu wenige LK-fähige Fächer – wähle zuerst deine EF-Fächer.</div>';
     }
     const done = st.lk.filter(Boolean).length === 2;
     return section('s-lk', 4, 'Leistungskurse (1. + 2. Abiturfach)', done,
-      'Zwei Leistungskurse à 5 Wochenstunden in Q1 und Q2. Mindestens einer muss Deutsch, Mathematik, eine aus der Sek I fortgeführte Fremdsprache oder eine Naturwissenschaft sein (§ 12 Abs. 5). Angezeigt ist das bisherige LK-Angebot des LMG.',
+      'Zwei Leistungskurse à 5 Wochenstunden in Q1 und Q2. Mindestens einer muss Deutsch, Mathematik, eine aus der Sek I fortgeführte Fremdsprache oder eine Naturwissenschaft sein (§ 12 Abs. 5). Am LMG: Mathematik, Deutsch, Englisch, Sozialwissenschaften, Physik, Geschichte, Biologie.',
       `<div class="chips big">${chips.join('')}</div>${matrix}`);
   }
 
@@ -312,10 +311,9 @@
         </ul>
         <p class="small">Quellen: <a href="https://bass.schule.nrw/20319.htm" target="_blank" rel="noopener">APO-GOSt (2027), BASS 13-32 Nr. 3.1</a> ·
           <a href="https://www.schulministerium.nrw/weiterentwicklung-der-gymnasialen-oberstufe" target="_blank" rel="noopener">Schulministerium NRW: Weiterentwicklung der gymnasialen Oberstufe</a></p>
-        <p class="small">Annahmen dieses Planers: „zwei der Fächer Deutsch, Mathematik, Fremdsprache“ wird als zwei verschiedene dieser drei Bereiche gelesen; Sport nur als 4./5. Abiturfach; die LMG-Regel „Abiturfächer nur aus EF-Schriftfächern“ ist abschaltbar.</p>
+        <p class="small">Annahmen dieses Planers: „zwei der Fächer Deutsch, Mathematik, Fremdsprache“ wird als zwei verschiedene dieser drei Bereiche gelesen; Sport nur als 4./5. Abiturfach. Abiturfächer müssen in der EF belegt und ab Q1 schriftlich sein (§ 12 Abs. 4) – die Q-Schriftlichkeit setzt der Planer automatisch.</p>
        </details>
        <div class="opts">
-         <label><input type="checkbox" data-act="opt" data-k="efSchriftRegel" ${st.opts.efSchriftRegel ? 'checked' : ''}> LMG-Regel: LK/Abiturfächer nur aus EF-Schriftfächern</label>
          <label><input type="checkbox" data-act="opt" data-k="sportAbi" ${st.opts.sportAbi ? 'checked' : ''}> Sport als 4./5. Abiturfach anbieten</label>
        </div>`);
   }
@@ -365,7 +363,7 @@
     noop() {},
     'si-fs2'(k) { st.si.fs2 = k || null; },
     'si-wp9'(k) { st.si.wp9 = st.si.wp9 === k ? null : k; },
-    'si-rel'(k) { st.si.rel = k; },
+    'si-rel'(k) { st.si.rel = k; if (k !== 'PP') st.ef.rel = k; },
     'ef-slot'(k, slot) {
       const prev = st.ef[slot];
       st.ef[slot] = prev === k && ['neun', 'neuFS'].includes(slot) ? null : k;

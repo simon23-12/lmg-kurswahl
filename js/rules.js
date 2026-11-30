@@ -32,12 +32,14 @@
       zkPos: { GE: 2, SW: 2 },                   // Start-Halbjahr der Zusatzkurse (0 = Q1.1)
       qS: {},                                    // freiwillig schriftliche Q-Fächer
       qGKL: { 1: null, 2: null, 3: null },       // {k, hj}
-      opts: { efSchriftRegel: true, sportAbi: true }
+      opts: { sportAbi: true }
     };
   }
 
   /* ---------- Sprachenfolge ---------- */
   const siLangs = st => uniq(['E5', st.si.fs2, st.si.fs3]);
+  /* in der Oberstufe fortführbare Sprachen aus der SI (Französisch endet am LMG nach der SI) */
+  const efLangs = st => siLangs(st).filter(k => S[k].sek2 !== false);
   /* § 8 Abs. 3: ohne mind. 4 Jahre 2. FS in der SI -> neu einsetzende 2. FS (4-stündig, durchgehend) */
   const needsNewFS = st => !st.si.fs2;
   /* § 8 Abs. 3 S. 4: 2. FS erst nach Kl. 7 begonnen -> bis Ende EF fortführen */
@@ -87,7 +89,7 @@
     const taken = new Set(efPflicht(st).filter(p => p.slot !== slot).map(p => p.k).filter(Boolean));
     const res = [];
     const push = (k, reason) => res.push({ k, ok: !reason, reason: reason || '' });
-    const si = siLangs(st);
+    const si = efLangs(st);
     if (slot === 'fs') {
       [...si].forEach(k => push(k, taken.has(k) ? 'bereits als 9. Pflichtfach gewählt' : ''));
     } else if (slot === 'kumu') {
@@ -112,7 +114,7 @@
     const pfl = new Set(efPflicht(st).map(p => p.k).filter(Boolean));
     if (needsNewFS(st) && st.ef.neuFS) pfl.add(st.ef.neuFS);
     if (keepFS9(st)) pfl.add(keepFS9(st));
-    const pool = uniq([...siLangs(st), ...G.FS_NEU, ...G.KUMU, ...G.GW, ...G.NW, 'IF', ...G.REL.filter(k => k === st.ef.rel)]);
+    const pool = uniq([...efLangs(st), ...G.FS_NEU, ...G.KUMU, ...G.GW, ...G.NW, 'IF', ...G.REL.filter(k => k === st.ef.rel)]);
     return pool.map(k => {
       let reason = '';
       if (pfl.has(k)) reason = 'bereits im Pflichtbereich';
@@ -143,8 +145,6 @@
     if (!k) return { ok: false, reason: '' };
     if (!inEF(st, k)) return { ok: false, reason: 'in der EF nicht als Grundkurs belegt (§ 12 Abs. 4)' };
     if (k === 'VM') return { ok: false, reason: 'Vertiefungskurs' };
-    if (st.opts.efSchriftRegel && !efSchrift(st, k).on)
-      return { ok: false, reason: 'in der EF nicht schriftlich belegt (LMG-Regel)' };
     if (pos === 'lk') {
       if (isNeuFS(k)) return { ok: false, reason: 'neu einsetzende FS nicht als LK (§ 6 Abs. 8)' };
       if (!S[k].lk) return { ok: false, reason: 'am LMG nicht als LK angeboten' };
@@ -384,7 +384,7 @@
     const relWas = st.religion;
     st.religion = st.si.rel === 'PP' ? 'ersatz' : 'teil';
     if (st.religion === 'teil' && (relWas !== 'teil' || !G.REL.includes(e.rel))) e.rel = st.si.rel;
-    const si = siLangs(st);
+    const si = efLangs(st);
     if (!si.includes(e.fs)) e.fs = 'E5';
     if (!relOptions(st).includes(e.rel)) e.rel = relOptions(st).length === 1 ? relOptions(st)[0] : null;
     if (e.neun) {
@@ -446,7 +446,7 @@
 
   const api = {
     S, G, PROJEKTKURSE, HJ, WP9, REL_SI, isFS, isSIFS, isNeuFS, isNW, isGW, isRel, afOf, name, gklAF,
-    defaultState, siLangs, needsNewFS, keepFS9, efPflicht, efRoles, efSubjects, inEF, slotOptions, wahlOptions, relOptions,
+    defaultState, siLangs, efLangs, needsNewFS, keepFS9, efPflicht, efRoles, efSubjects, inEF, slotOptions, wahlOptions, relOptions,
     efSchrift, efSchriftFaecher, efGKLOptions, abiEligible, abiViolations, completions, lkCandidates, lkPairStatus,
     pkStatus, qRows, qSchrift, qSchriftPflicht, qGKLOptions, validate, normalize, fillTo40
   };
