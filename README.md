@@ -23,3 +23,6 @@ nennen beim Antippen den Grund mit Paragraph.
 - [Schulministerium NRW – Weiterentwicklung der gymnasialen Oberstufe](https://www.schulministerium.nrw/weiterentwicklung-der-gymnasialen-oberstufe)
 
 Planungshilfe, keine verbindliche Laufbahnberatung.
+
+## Nach Änderungen
+Die `?v=`-Nummer an CSS/JS in `index.html` hochzählen, damit Browser keine alte Version aus dem Cache laden.

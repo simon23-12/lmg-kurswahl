@@ -383,7 +383,7 @@
     const e = st.ef;
     if (st.si.fs2 && !G.FS2_AB7.includes(st.si.fs2)) st.si.fs2 = null;
     if (!DATA.WP9.some(w => w.id === st.si.wp9)) st.si.wp9 = null;
-    st.si.fs3 = st.si.wp9 === 'I9' ? 'I9' : null;
+    st.si.fs3 = G.FS3_AB9.includes(st.si.wp9) ? st.si.wp9 : null;
     if (!DATA.REL_SI.some(r => r.id === st.si.rel)) st.si.rel = 'KR';
     const relWas = st.religion;
     st.religion = st.si.rel === 'PP' ? 'ersatz' : 'teil';

@@ -14,6 +14,7 @@
     F7: { name: 'Französisch', short: 'F', af: 1, kind: 'FS', start: 7, lk: false, efKurse: 1 },
     L7: { name: 'Latein', short: 'L', af: 1, kind: 'FS', start: 7, lk: false, efOnly: true, efKurse: 2 },
     I9: { name: 'Italienisch (ab Kl. 9)', short: 'I9', af: 1, kind: 'FS', start: 9, lk: false, efKurse: 1 },
+    Z9: { name: 'Neugriechisch (ab Kl. 9)', short: 'Ngr', af: 1, kind: 'FS', start: 9, lk: false, efKurse: 1 },
     I0: { name: 'Italienisch (neu ab EF)', short: 'I0', af: 1, kind: 'FS', start: 0, neu: true, lk: false, efKurse: 2 },
     K0: { name: 'Japanisch (neu ab EF)', short: 'Jap', af: 1, kind: 'FS', start: 0, neu: true, lk: false, efKurse: 1 },
     R0: { name: 'Russisch (ab EF)', short: 'R0', af: 1, kind: 'FS', start: 0, neu: true, lk: false, efKurse: 1, koop: 'Zentralkurs' },
@@ -39,7 +40,7 @@
 
   const GROUPS = {
     FS2_AB7: ['F7', 'L7'],
-    FS3_AB9: ['I9'],
+    FS3_AB9: ['I9', 'Z9'],
     FS_NEU: ['I0', 'K0', 'R0', 'T0'],
     KUMU: ['KU', 'MU'],
     GW: ['GE', 'EK', 'SW', 'PA', 'PL'],
@@ -59,12 +60,14 @@
     { id: 'ITA',  name: 'Italienisch', ref: ['I0', 'I9'], thema: 'Rahmenthema folgt' }
   ];
 
-  /* Wahlpflichtbereich II ab Kl. 9 am LMG – nur Italienisch ist eine Fremdsprache */
+  /* Wahlpflichtbereich II ab Kl. 9 am LMG – Italienisch und Neugriechisch sind Fremdsprachen */
   const WP9 = [
     { id: 'I9', name: 'Italienisch' },
     { id: 'IF', name: 'Informatik' },
     { id: 'NW', name: 'NaWi' },
-    { id: 'TH', name: 'Theater' }
+    { id: 'TH', name: 'Theater' },
+    { id: 'SWK', name: 'SoWi' },
+    { id: 'Z9', name: 'Neugriechisch' }
   ];
 
   /* Religion in der Sek I: PP = Praktische Philosophie (Ersatzfach) */
