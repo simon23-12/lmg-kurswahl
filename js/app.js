@@ -1,7 +1,7 @@
 /* UI des Kurswahl-Planers */
 (function () {
   const K = window.KW;
-  const { S, G, PROJEKTKURSE, HJ } = K;
+  const { S, G, PROJEKTKURSE, HJ, WP9, REL_SI } = K;
   const STORE = 'lmg-kurswahl-v1';
   const ROMAN = ['', 'I', 'II', 'III'];
   const AFNAME = ['', 'sprachlich-literarisch-künstlerisch', 'gesellschaftswissenschaftlich', 'mathematisch-naturwiss.-technisch'];
@@ -61,20 +61,20 @@
   /* ---------- Sections ---------- */
   function secSI() {
     const fs2 = G.FS2_AB7.map(k => textChip(nm(k), { act: 'si-fs2', k, sel: st.si.fs2 === k }));
-    fs2.push(textChip('keine', { act: 'si-fs2', k: '', sel: !st.si.fs2 }));
-    const fs3 = G.FS3_AB9.map(k => textChip(nm(k).replace(' (ab Kl. 9)', ''), { act: 'si-fs3', k, sel: st.si.fs3 === k }));
-    fs3.push(textChip('keine', { act: 'si-fs3', k: '', sel: !st.si.fs3 }));
+    fs2.push(textChip('keine (Quereinstieg)', { act: 'si-fs2', k: '', sel: !st.si.fs2 }));
+    const wp9 = K.WP9.map(w => textChip(w.name, { act: 'si-wp9', k: w.id, sel: st.si.wp9 === w.id }));
+    const rel = K.REL_SI.map(r => textChip(r.name, { act: 'si-rel', k: r.id, sel: st.si.rel === r.id }));
     let note = '';
     if (K.needsNewFS(st)) {
-      note = `<div class="note warn">Ohne mindestens vier Jahre zweite Fremdsprache in der Sek I musst du eine <b>neu einsetzende Fremdsprache</b> (4 Std.) von der EF bis zum Ende der Q2 belegen (§ 8 Abs. 3, § 11 Abs. 3 Nr. 3).${K.keepFS9(st) ? ` ${esc(nm(K.keepFS9(st)))} führst du zusätzlich bis Ende der EF fort.` : ''}</div>`;
+      note = `<div class="note warn">Ohne mindestens vier Jahre zweite Fremdsprache in der Sek I musst du eine <b>neu einsetzende Fremdsprache</b> (4 Std.) von der EF bis zum Ende der Q2 belegen (§ 8 Abs. 3, § 11 Abs. 3 Nr. 3).${K.keepFS9(st) ? ` Italienisch aus Klasse 9 führst du zusätzlich bis Ende der EF fort.` : ''}</div>`;
     }
-    const rel = [textChip('Ich nehme am Religionsunterricht teil', { act: 'religion', k: 'teil', sel: st.religion === 'teil' }),
-      textChip('Ich bin befreit → Philosophie', { act: 'religion', k: 'ersatz', sel: st.religion === 'ersatz' })];
-    return section('s-si', 1, 'Ausgangslage aus der Sek I', true,
-      'Englisch ab Klasse 5 ist gesetzt. Wähle deine weiteren Sprachen aus der Mittelstufe.',
+    const relNote = st.si.rel === 'PP'
+      ? '<div class="note">Mit Praktischer Philosophie in der Sek I belegst du in der Oberstufe <b>Philosophie</b> statt Religionslehre (§ 8 Abs. 4).</div>' : '';
+    return section('s-si', 1, 'Ausgangslage aus der Sek I', !!st.si.wp9,
+      'Englisch ab Klasse 5 ist gesetzt. Wähle, was du in der Mittelstufe belegt hast.',
       `<div class="row"><label>2. Fremdsprache ab Kl. 7</label><div class="chips">${fs2.join('')}</div></div>
-       <div class="row"><label>Fremdsprache ab Kl. 9</label><div class="chips">${fs3.join('')}</div></div>
-       <div class="row"><label>Religion</label><div class="chips">${rel.join('')}</div></div>${note}`);
+       <div class="row ${st.si.wp9 ? '' : 'todo'}"><label>Wahlpflichtfach ab Kl. 9</label><div class="chips">${wp9.join('')}</div></div>
+       <div class="row"><label>Religion / PP</label><div class="chips">${rel.join('')}</div></div>${note}${relNote}`);
   }
 
   function secEF() {
@@ -364,8 +364,8 @@
   const actions = {
     noop() {},
     'si-fs2'(k) { st.si.fs2 = k || null; },
-    'si-fs3'(k) { st.si.fs3 = k || null; },
-    religion(k) { st.religion = k; },
+    'si-wp9'(k) { st.si.wp9 = st.si.wp9 === k ? null : k; },
+    'si-rel'(k) { st.si.rel = k; },
     'ef-slot'(k, slot) {
       const prev = st.ef[slot];
       st.ef[slot] = prev === k && ['neun', 'neuFS'].includes(slot) ? null : k;

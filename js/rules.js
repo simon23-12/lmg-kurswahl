@@ -2,7 +2,7 @@
    Paragraphen beziehen sich auf die APO-GOSt in der ab 01.08.2027 geltenden Fassung (BASS 13-32 Nr. 3.1). */
 (function (root) {
   const DATA = root.KW_DATA || require('./data.js');
-  const { SUBJECTS: S, GROUPS: G, PROJEKTKURSE, HJ } = DATA;
+  const { SUBJECTS: S, GROUPS: G, PROJEKTKURSE, HJ, WP9, REL_SI } = DATA;
 
   /* ---------- Fachtypen ---------- */
   const isFS = k => !!k && S[k] && S[k].kind === 'FS';
@@ -18,9 +18,9 @@
   function defaultState() {
     return {
       v: 1,
-      si: { fs2: 'F7', fs3: null },             // Sprachenfolge SI: 2. FS ab Kl. 7, 3. FS ab Kl. 9
-      religion: 'teil',                          // 'teil' | 'ersatz'
-      ef: { fs: 'E5', kumu: null, gw: null, nw: null, rel: null, neun: null, neuFS: null, wahl: [], vm: false },
+      si: { fs2: 'F7', wp9: null, fs3: null, rel: 'KR' }, // 2. FS ab Kl. 7, WP II ab Kl. 9, Religion SI
+      religion: 'teil',                          // abgeleitet: 'teil' | 'ersatz' (bei Praktischer Philosophie)
+      ef: { fs: 'E5', kumu: null, gw: null, nw: null, rel: 'KR', neun: null, neuFS: null, wahl: [], vm: false },
       efS: {},                                   // freiwillig schriftliche EF-Fächer
       efGKL: { 1: null, 2: null, 3: null },
       lk: [null, null],
@@ -378,7 +378,12 @@
   function normalize(st) {
     const e = st.ef;
     if (st.si.fs2 && !G.FS2_AB7.includes(st.si.fs2)) st.si.fs2 = null;
-    if (st.si.fs3 && !G.FS3_AB9.includes(st.si.fs3)) st.si.fs3 = null;
+    if (!DATA.WP9.some(w => w.id === st.si.wp9)) st.si.wp9 = null;
+    st.si.fs3 = st.si.wp9 === 'I9' ? 'I9' : null;
+    if (!DATA.REL_SI.some(r => r.id === st.si.rel)) st.si.rel = 'KR';
+    const relWas = st.religion;
+    st.religion = st.si.rel === 'PP' ? 'ersatz' : 'teil';
+    if (st.religion === 'teil' && (relWas !== 'teil' || !G.REL.includes(e.rel))) e.rel = st.si.rel;
     const si = siLangs(st);
     if (!si.includes(e.fs)) e.fs = 'E5';
     if (!relOptions(st).includes(e.rel)) e.rel = relOptions(st).length === 1 ? relOptions(st)[0] : null;
@@ -440,7 +445,7 @@
   }
 
   const api = {
-    S, G, PROJEKTKURSE, HJ, isFS, isSIFS, isNeuFS, isNW, isGW, isRel, afOf, name, gklAF,
+    S, G, PROJEKTKURSE, HJ, WP9, REL_SI, isFS, isSIFS, isNeuFS, isNW, isGW, isRel, afOf, name, gklAF,
     defaultState, siLangs, needsNewFS, keepFS9, efPflicht, efRoles, efSubjects, inEF, slotOptions, wahlOptions, relOptions,
     efSchrift, efSchriftFaecher, efGKLOptions, abiEligible, abiViolations, completions, lkCandidates, lkPairStatus,
     pkStatus, qRows, qSchrift, qSchriftPflicht, qGKLOptions, validate, normalize, fillTo40

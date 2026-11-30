@@ -12,10 +12,7 @@
     E5: { name: 'Englisch', short: 'E', af: 1, kind: 'FS', start: 5, lk: true, efKurse: 5 },
     F7: { name: 'Französisch', short: 'F', af: 1, kind: 'FS', start: 7, lk: true, efKurse: 1 },
     L7: { name: 'Latein', short: 'L', af: 1, kind: 'FS', start: 7, lk: false, efKurse: 2 },
-    Z7: { name: 'Neugriechisch', short: 'Ngr', af: 1, kind: 'FS', start: 7, lk: true, efKurse: 1 },
     I9: { name: 'Italienisch (ab Kl. 9)', short: 'I9', af: 1, kind: 'FS', start: 9, lk: true, efKurse: 1 },
-    R9: { name: 'Russisch (ab Kl. 9)', short: 'R9', af: 1, kind: 'FS', start: 9, lk: true, efKurse: 1, koop: 'Georg-Büchner-Gymnasium' },
-    T9: { name: 'Türkisch (ab Kl. 9)', short: 'T9', af: 1, kind: 'FS', start: 9, lk: false, efKurse: 1 },
     I0: { name: 'Italienisch (neu ab EF)', short: 'I0', af: 1, kind: 'FS', start: 0, neu: true, lk: false, efKurse: 2 },
     K0: { name: 'Japanisch (neu ab EF)', short: 'Jap', af: 1, kind: 'FS', start: 0, neu: true, lk: false, efKurse: 1 },
     H0: { name: 'Hebräisch (neu ab EF)', short: 'H0', af: 1, kind: 'FS', start: 0, neu: true, lk: false, efKurse: 1, koop: 'Humboldt-Gymnasium' },
@@ -33,21 +30,19 @@
     IF: { name: 'Informatik', short: 'IF', af: 3, kind: 'MINT', lk: true, efKurse: 2 },
     ER: { name: 'Ev. Religionslehre', short: 'ER', af: 0, kind: 'REL', lk: false, efKurse: 1 },
     KR: { name: 'Kath. Religionslehre', short: 'KR', af: 0, kind: 'REL', lk: false, efKurse: 1 },
-    OR: { name: 'Orth. Religionslehre', short: 'OR', af: 0, kind: 'REL', lk: false, efKurse: 1 },
-    HR: { name: 'Jüd. Religionslehre', short: 'HR', af: 0, kind: 'REL', lk: false, efKurse: 1 },
     SP: { name: 'Sport', short: 'SP', af: 0, kind: 'SP', lk: false, efKurse: 5 },
     VM: { name: 'Vertiefungskurs Mathematik', short: 'VM', af: 0, kind: 'VK', lk: false, efKurse: 6 }
   };
 
   const GROUPS = {
-    FS2_AB7: ['F7', 'L7', 'Z7'],
-    FS3_AB9: ['I9', 'R9', 'T9'],
+    FS2_AB7: ['F7', 'L7'],
+    FS3_AB9: ['I9'],
     FS_NEU: ['I0', 'K0', 'H0'],
     KUMU: ['KU', 'MU'],
     GW: ['GE', 'EK', 'SW', 'PA', 'PL'],
     NW: ['BI', 'CH', 'PH'],
     MINT_EXTRA: ['IF', 'BI', 'CH', 'PH'],
-    REL: ['KR', 'ER', 'OR', 'HR']
+    REL: ['KR', 'ER']
   };
 
   /* Projektkurse – Platzhalter. ref = mögliche Referenzfächer (§ 11 Abs. 9) */
@@ -60,9 +55,24 @@
     { id: 'ITA',  name: 'Italienisch', ref: ['I0', 'I9'], thema: 'Rahmenthema folgt' }
   ];
 
+  /* Wahlpflichtbereich II ab Kl. 9 am LMG – nur Italienisch ist eine Fremdsprache */
+  const WP9 = [
+    { id: 'I9', name: 'Italienisch' },
+    { id: 'IF', name: 'Informatik' },
+    { id: 'NW', name: 'NaWi' },
+    { id: 'TH', name: 'Theater' }
+  ];
+
+  /* Religion in der Sek I: PP = Praktische Philosophie (Ersatzfach) */
+  const REL_SI = [
+    { id: 'KR', name: 'Katholisch' },
+    { id: 'ER', name: 'Evangelisch' },
+    { id: 'PP', name: 'Praktische Philosophie' }
+  ];
+
   const HJ = ['Q1.1', 'Q1.2', 'Q2.1', 'Q2.2'];
 
-  const data = { SUBJECTS, GROUPS, PROJEKTKURSE, HJ };
+  const data = { SUBJECTS, GROUPS, PROJEKTKURSE, HJ, WP9, REL_SI };
   if (typeof module !== 'undefined' && module.exports) module.exports = data;
   else root.KW_DATA = data;
 })(typeof window !== 'undefined' ? window : globalThis);
